@@ -1,0 +1,16 @@
+[theme]
+primaryColor = "#00FF7F"
+backgroundColor = "#121212"
+secondaryBackgroundColor = "#1E1E1E"
+textColor = "#FFFFFF"
+font = "sans serif"
+
+[server]
+headless = true
+fileWatcherType = "none"
+# Keep uploads working when Streamlit is served behind Render's proxy.
+enableCORS = false
+enableXsrfProtection = false
+
+[browser]
+gatherUsageStats = false

@@ -1,0 +1,9 @@
+{
+  "source_directories": [
+    "."
+  ],
+  "search_path": [
+    "C:\\Program Files\\Python39\\lib\\site-packages",
+    "C:\\Users\\MCA2\\AppData\\Roaming\\Python\\Python39\\site-packages"
+  ]
+}

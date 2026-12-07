@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+venv2/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environment / secrets
+.env
+.env.local
+
+# Runtime artefacts
+models/
+*.joblib
+*.pkl
+*.db
+backend/ids_logs.db
+
+# Executables are not committed (upload them locally instead)
+*.exe
+*.dll
+
+# Large datasets: compact demo slices live in data/samples/
+data/full/
+data/raw/

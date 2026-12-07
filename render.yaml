@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: ml-malware-intrusion-detection
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: bash start.sh
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: IDS_API_URL
+        value: http://127.0.0.1:5000
+      - key: IDS_API_PORT
+        value: "5000"
+      - key: IDS_MAX_UPLOAD_MB
+        value: "60"
+      - key: IDS_N_ESTIMATORS
+        value: "80"
+      - key: IDS_MAX_DEPTH
+        value: "16"
+      - key: IDS_MAX_ROWS
+        value: "12000"
+      - key: STREAMLIT_SERVER_HEADLESS
+        value: "true"
+      - key: IDS_ADMIN_PASSWORD
+        sync: false
