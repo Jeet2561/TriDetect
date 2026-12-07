@@ -2,10 +2,16 @@ import os
 import sqlite3
 from datetime import datetime
 
-DB_PATH = os.getenv(
-    "IDS_DB_PATH",
-    os.path.join(os.path.dirname(os.path.abspath(__file__)), "ids_logs.db"),
-)
+
+def _default_db_path() -> str:
+    if os.getenv("IDS_DB_PATH"):
+        return os.environ["IDS_DB_PATH"]
+    if os.getenv("VERCEL"):
+        return "/tmp/ids_logs.db"
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "ids_logs.db")
+
+
+DB_PATH = _default_db_path()
 
 
 def init_db() -> None:

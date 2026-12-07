@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>TriDetect · Malware &amp; Intrusion Detection</title>
+    <link rel="stylesheet" href="/styles.css" />
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo">🛡️</span>
+        <div>
+          <h1>TriDetect</h1>
+          <p>PE malware · API-call behaviour · network intrusion</p>
+        </div>
+      </div>
+      <div class="topbar-meta">
+        <span class="pill">Flask</span>
+        <span class="pill">scikit-learn</span>
+        <span class="pill">Vercel</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <h2>Three detectors. One static dashboard.</h2>
+          <p class="muted">
+            Each detector trains a Random Forest on a bundled compact sample the
+            first time it runs, then scores held-out rows or your own upload.
+            Models are cached for the lifetime of the serverless function.
+          </p>
+        </div>
+        <div class="hero-facts">
+          <div><strong>98.8%</strong><span>PE accuracy</span></div>
+          <div><strong>98.5%</strong><span>API accuracy</span></div>
+          <div><strong>98.3%</strong><span>network accuracy</span></div>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="pe" role="tab">PE malware</button>
+        <button class="tab" data-tab="api" role="tab">API calls</button>
+        <button class="tab" data-tab="network" role="tab">Network flows</button>
+      </nav>
+
+      <section class="panel active" id="panel-pe">
+        <div class="panel-grid">
+          <article class="card">
+            <h3>Score a bundled PE sample</h3>
+            <p class="muted">
+              Runs the trained PE header classifier on one held-out row from the
+              bundled sample — no upload needed.
+            </p>
+            <button class="primary" id="pe-demo">Analyse sample</button>
+          </article>
+          <article class="card">
+            <h3>Upload a Windows executable</h3>
+            <p class="muted">
+              Extract PE header features from an <code>.exe</code> or
+              <code>.dll</code> and classify it as malicious or benign.
+            </p>
+            <form class="upload-form" id="pe-form">
+              <input type="file" id="pe-file" accept=".exe,.dll,.sys" />
+              <button class="secondary" type="submit">Scan file</button>
+            </form>
+            <p class="hint">
+              Files are analysed in memory on the server and never stored.
+            </p>
+          </article>
+        </div>
+
+        <section class="status" id="pe-status" hidden></section>
+
+        <section class="results" id="pe-results" hidden>
+          <div id="pe-verdict" class="verdict"></div>
+          <div id="pe-metrics" class="metric-grid"></div>
+          <div class="panel-grid">
+            <article class="card chart-card">
+              <h3>Top PE features</h3>
+              <div class="chart" id="pe-features"></div>
+            </article>
+            <article class="card">
+              <h3>Model report</h3>
+              <div class="kv" id="pe-report"></div>
+            </article>
+          </div>
+        </section>
+      </section>
+
+      <section class="panel" id="panel-api">
+        <div class="panel-grid">
+          <article class="card">
+            <h3>Score the bundled API-call sample</h3>
+            <p class="muted">
+              Classifies 60 held-out API-call records and reports the overall
+              threat level.
+            </p>
+            <button class="primary" id="api-demo">Analyse sample</button>
+          </article>
+          <article class="card">
+            <h3>Upload an API-call CSV</h3>
+            <p class="muted">
+              Any CSV with the same call-frequency columns as the sample works.
+              An optional label column enables live metrics.
+            </p>
+            <form class="upload-form" id="api-form">
+              <input type="file" id="api-file" accept=".csv,.tsv,.txt" />
+              <button class="secondary" type="submit">Scan CSV</button>
+            </form>
+          </article>
+        </div>
+
+        <section class="status" id="api-status" hidden></section>
+
+        <section class="results" id="api-results" hidden>
+          <div id="api-verdict" class="verdict"></div>
+          <div id="api-metrics" class="metric-grid"></div>
+          <div class="panel-grid">
+            <article class="card chart-card">
+              <h3>Malicious probability distribution</h3>
+              <div class="chart" id="api-chart"></div>
+            </article>
+            <article class="card chart-card">
+              <h3>Top API features</h3>
+              <div class="chart" id="api-features"></div>
+            </article>
+          </div>
+          <article class="card">
+            <div class="section-head">
+              <h3>Highest-risk records</h3>
+              <span class="muted" id="api-count"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Row</th>
+                    <th>Prediction</th>
+                    <th>Malicious probability</th>
+                    <th>Actual</th>
+                  </tr>
+                </thead>
+                <tbody id="api-rows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <section class="panel" id="panel-network">
+        <div class="panel-grid">
+          <article class="card">
+            <h3>Score the bundled network sample</h3>
+            <p class="muted">
+              Classifies 60 held-out flow records and reports the overall
+              intrusion threat level.
+            </p>
+            <button class="primary" id="network-demo">Analyse sample</button>
+          </article>
+          <article class="card">
+            <h3>Upload a network-flow CSV</h3>
+            <p class="muted">
+              Works with CICIDS/NSL-KDD-style flow columns. An optional label
+              column enables live metrics.
+            </p>
+            <form class="upload-form" id="network-form">
+              <input type="file" id="network-file" accept=".csv,.tsv,.txt" />
+              <button class="secondary" type="submit">Scan flows</button>
+            </form>
+          </article>
+        </div>
+
+        <section class="status" id="network-status" hidden></section>
+
+        <section class="results" id="network-results" hidden>
+          <div id="network-verdict" class="verdict"></div>
+          <div id="network-metrics" class="metric-grid"></div>
+          <div class="panel-grid">
+            <article class="card chart-card">
+              <h3>Intrusion probability distribution</h3>
+              <div class="chart" id="network-chart"></div>
+            </article>
+            <article class="card chart-card">
+              <h3>Top flow features</h3>
+              <div class="chart" id="network-features"></div>
+            </article>
+          </div>
+          <article class="card">
+            <div class="section-head">
+              <h3>Highest-risk flows</h3>
+              <span class="muted" id="network-count"></span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Row</th>
+                    <th>Prediction</th>
+                    <th>Intrusion probability</th>
+                    <th>Actual</th>
+                  </tr>
+                </thead>
+                <tbody id="network-rows"></tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+      </section>
+    </main>
+
+    <footer>
+      <span>ML-Powered Malware &amp; Intrusion Detection System</span>
+      <span>Flask backend · static dashboard · models trained on first use</span>
+    </footer>
+  </body>
+</html>

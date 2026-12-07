@@ -112,6 +112,39 @@ request after a cold start trains the detector it needs, which takes a few
 seconds. Model size is deliberately small (`IDS_N_ESTIMATORS`, `IDS_MAX_DEPTH`,
 `IDS_MAX_ROWS`).
 
+## Deploy on Vercel
+
+Streamlit cannot run on Vercel's serverless runtime, so this repository ships a
+static dashboard in `public/` that calls the Flask API. The root `app.py`
+re-exports the Flask application and `vercel.json` configures the function.
+
+1. Push this repository to GitHub.
+2. In Vercel: **Add New → Project → Import Git Repository**, select the
+   repository and press **Deploy**. No build settings are required.
+3. Open the generated `*.vercel.app` URL. The dashboard is served from
+   `public/`; `/predict_pe_sample`, `/predict_api`, `/predict_traffic` and
+   `/predict_file` run as serverless functions.
+4. Optionally set `IDS_ADMIN_PASSWORD` in **Settings → Environment Variables**.
+
+Things to know about the Vercel deployment:
+
+- Functions can only write to `/tmp`, which is what the upload helper and
+  SQLite log database use. Logs and trained models do not persist between
+  invocations.
+- Request bodies are capped at about 4.5 MB and functions run for at most 60
+  seconds. The first detector request trains its model and is the slowest; later
+  requests reuse it while the function instance stays warm.
+- Live directory sweeps and packet capture are local-only features.
+
+To preview the Vercel setup locally (static files plus the Python function), run:
+
+```powershell
+npx vercel dev
+```
+
+The dashboard is then served on the local Vercel URL with the API mounted on
+the same origin.
+
 ## API
 
 | Method | Path | Purpose |
@@ -139,6 +172,7 @@ curl -X POST http://127.0.0.1:5000/predict_api \
 
 ```text
 ML_IDS/
+├── app.py                     # Vercel entrypoint (re-exports backend.app)
 ├── backend/
 │   ├── app.py                 # Flask API
 │   ├── database.py            # SQLite scan history
@@ -151,11 +185,13 @@ ML_IDS/
 │       ├── pe_parser.py       # PE feature extraction
 │       ├── live_scanner.py    # directory sweep
 │       └── packet_sniffer.py  # optional Scapy capture
-├── frontend/app.py            # Streamlit dashboard
+├── frontend/app.py            # Streamlit dashboard (local)
+├── public/                    # static dashboard for Vercel
 ├── data/samples/              # compact demo datasets (committed)
 ├── tests/                     # pytest suite
 ├── start.sh                   # Flask + Streamlit for Render
-└── render.yaml
+├── render.yaml                # Render blueprint
+└── vercel.json                # Vercel function config
 ```
 
 ## Data

@@ -38,7 +38,11 @@ import backend.database as database
 database.init_db()
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = int(os.getenv("IDS_MAX_UPLOAD_MB", "80")) * 1024 * 1024
+# Vercel caps request bodies at ~4.5 MB, so keep the default below that there.
+_default_upload_mb = "4" if os.getenv("VERCEL") else "80"
+app.config["MAX_CONTENT_LENGTH"] = (
+    int(os.getenv("IDS_MAX_UPLOAD_MB", _default_upload_mb)) * 1024 * 1024
+)
 
 malware_model = MalwareModel()
 intrusion_model = IntrusionModel()
