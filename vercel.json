@@ -1,9 +1,60 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "functions": {
-    "app.py": {
-      "maxDuration": 60,
-      "memory": 1024
+  "services": {
+    "tridetect-api": {
+      "root": ".",
+      "framework": "flask",
+      "entrypoint": "app:app",
+      "buildCommand": "pip install --upgrade pip && pip install -r requirements-vercel.txt"
+    },
+    "dashboard": {
+      "root": "public"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/predict_file",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/predict_pe_sample",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/predict_api",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/predict_traffic",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/model_info",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/scan_directory",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/start_sniffing",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/get_sniff_results",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/admin_login",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/admin_logs",
+      "destination": { "type": "service", "service": "tridetect-api" }
+    },
+    {
+      "source": "/(.*)",
+      "destination": { "type": "service", "service": "dashboard" }
+    }
+  ]
 }

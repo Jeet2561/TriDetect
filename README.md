@@ -116,24 +116,35 @@ seconds. Model size is deliberately small (`IDS_N_ESTIMATORS`, `IDS_MAX_DEPTH`,
 
 Streamlit cannot run on Vercel's serverless runtime, so this repository ships a
 static dashboard in `public/` that calls the Flask API. The root `app.py`
-re-exports the Flask application and `vercel.json` configures the function.
+re-exports the Flask application, and `vercel.json` uses Vercel's `services`
+model: `tridetect-api` runs the Flask app (`entrypoint: app:app`) and
+`dashboard` serves `public/`. Rewrites send the detector and admin endpoints to
+the Python service and everything else to the dashboard.
 
 1. Push this repository to GitHub.
 2. In Vercel: **Add New → Project → Import Git Repository**, select the
-   repository and press **Deploy**. No build settings are required.
-3. Open the generated `*.vercel.app` URL. The dashboard is served from
+   repository and press **Deploy**. No framework or build settings are needed.
+3. Set `VERCEL_SUPPORT_LARGE_FUNCTIONS=1` in **Settings → Environment
+   Variables** before the first deploy; it lets the pandas/scikit-learn stack
+   fit in one function bundle.
+4. Open the generated `*.vercel.app` URL. The dashboard is served from
    `public/`; `/predict_pe_sample`, `/predict_api`, `/predict_traffic` and
    `/predict_file` run as serverless functions.
-4. Optionally set `IDS_ADMIN_PASSWORD` in **Settings → Environment Variables**.
+5. Optionally set `IDS_ADMIN_PASSWORD` in **Settings → Environment Variables**.
 
 Things to know about the Vercel deployment:
 
+- The service installs `requirements-vercel.txt`, a slim runtime set without
+  Streamlit, Plotly or Waitress.
+- `.vercelignore` keeps local-only paths out of the upload. `/models/` is
+  anchored to the repository root on purpose: the trained artefacts there are
+  excluded, but the `backend/models/` Python package must ship.
 - Functions can only write to `/tmp`, which is what the upload helper and
   SQLite log database use. Logs and trained models do not persist between
   invocations.
-- Request bodies are capped at about 4.5 MB and functions run for at most 60
-  seconds. The first detector request trains its model and is the slowest; later
-  requests reuse it while the function instance stays warm.
+- Request bodies are capped at about 4.5 MB. The first detector request trains
+  its model and is the slowest; later requests reuse it while the function
+  instance stays warm.
 - Live directory sweeps and packet capture are local-only features.
 
 To preview the Vercel setup locally (static files plus the Python function), run:
@@ -191,7 +202,7 @@ ML_IDS/
 ├── tests/                     # pytest suite
 ├── start.sh                   # Flask + Streamlit for Render
 ├── render.yaml                # Render blueprint
-└── vercel.json                # Vercel function config
+└── vercel.json                # Vercel services config
 ```
 
 ## Data

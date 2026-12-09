@@ -1,0 +1,9 @@
+# Runtime dependencies for the Vercel deployment.
+# Streamlit, Plotly and Waitress are local-dashboard only and are omitted here
+# to stay within Vercel's function bundle limits.
+Flask>=3.0,<4
+pandas>=2.2,<3
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+pefile>=2023.2.7
+python-multipart>=0.0.9
