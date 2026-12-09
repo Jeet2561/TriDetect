@@ -1,6 +1,6 @@
-# ML-Powered Malware and Intrusion Detection System
+# TriDetect
 
-A live cybersecurity dashboard that combines three machine-learning detectors in
+TriDetect is a live cybersecurity dashboard that combines three machine-learning detectors in
 one interface:
 
 | Detector | Input | Model | Bundled sample |
@@ -182,7 +182,7 @@ curl -X POST http://127.0.0.1:5000/predict_api \
 ## Project layout
 
 ```text
-ML_IDS/
+TriDetect/
 ├── app.py                     # Vercel entrypoint (re-exports backend.app)
 ├── backend/
 │   ├── app.py                 # Flask API

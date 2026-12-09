@@ -1,4 +1,4 @@
-"""Flask backend for the ML-powered malware and intrusion detection system.
+"""Flask backend for TriDetect.
 
 Three detectors are exposed:
 

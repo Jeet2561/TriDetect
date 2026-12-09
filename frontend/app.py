@@ -120,7 +120,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-st.title("🛡️ ML-Powered Malware and Intrusion Detection System")
+st.title("🛡️ TriDetect")
 st.markdown("Upload files to analyze them in real-time using our robust machine learning models.")
 
 tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
